@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WURS-25 | Skríningový dotazník ADHD (retrospektívne hodnotenie)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Arimo:wght@700&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .clinical-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid #cbd5e1;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .clinical-table th, .clinical-table td {
+            border-bottom: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            padding: 10px;
+            vertical-align: middle;
+        }
+
+        .clinical-table th:last-child, .clinical-table td:last-child { border-right: none; }
+
+        .clinical-table th {
+            background-color: #f1f5f9;
+            font-family: 'Arimo', sans-serif;
+            font-weight: 700;
+            text-align: center;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #475569;
+            padding: 12px 5px;
+            line-height: 1.2;
+        }
+
+        .section-header {
+            background-color: #f8fafc;
+            color: #64748b;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 12px 16px !important;
+            border-bottom: 2px solid #e2e8f0 !important;
+        }
+
+        .option-label {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            margin: 0 auto;
+            border-radius: 8px;
+            background: white;
+            font-weight: 800;
+            font-size: 0.75rem;
+        }
+
+        .option-input:checked + .option-label {
+            background-color: #0f172a !important;
+            color: white !important;
+            border-color: #0f172a !important;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+        }
+
+        .question-row.error-highlight { background-color: #fff1f2 !important; }
+
+        .gauge-container {
+            height: 12px;
+            background: #334155;
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+        }
+        .gauge-marker {
+            position: absolute;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: white;
+            transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 10;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .mini-gauge-container {
+            height: 8px;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            background: #e2e8f0;
+        }
+        .mini-gauge-marker {
+            position: absolute;
+            top: -2px;
+            width: 3px;
+            height: 12px;
+            background: #0f172a;
+            transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 10;
+            border-radius: 2px;
+        }
+
+        .badge-pill {
+            display: inline-block;
+            padding: 0.3rem 0.9rem;
+            border-radius: 0.6rem;
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-width: 1px;
+        }
+        .badge-normal { background:#ecfdf5; color:#059669; border-color:#a7f3d0; }
+        .badge-high { background:#fff7ed; color:#c2410c; border-color:#fed7aa; }
+        .badge-veryhigh { background:#fef2f2; color:#dc2626; border-color:#fecaca; }
+        .badge-slate { background:#f1f5f9; color:#475569; border-color:#e2e8f0; }
+        .badge-red { background:#fef2f2; color:#dc2626; border-color:#fecaca; }
+        .badge-orange { background:#fff7ed; color:#c2410c; border-color:#fed7aa; }
+        .badge-purple { background:#faf5ff; color:#7e22ce; border-color:#e9d5ff; }
+        .badge-emerald { background:#ecfdf5; color:#059669; border-color:#a7f3d0; }
+        .badge-pink { background:#fdf2f8; color:#be185d; border-color:#fbcfe8; }
+
+        .result-card {
+            background: white;
+            border: 1px solid #f1f5f9;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; padding: 0; }
+            .print-container { border: none !important; max-width: 100% !important; width: 100% !important; padding: 0 !important; box-shadow:none !important; }
+            .clinical-table { border: 1px solid #000; border-radius: 0; }
+            .clinical-table th, .clinical-table td { border-color: #000; }
+            .result-card { box-shadow:none !important; border:1px solid #cbd5e1 !important; break-inside: avoid; }
+            .option-input:checked + .option-label {
+                background-color: #000 !important;
+                color: #fff !important;
+                border-color: #000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            #quiz-section.print-force-show,
+            #setup-section.print-force-show {
+                display: block !important;
+            }
+            .page-break-before {
+                page-break-before: always;
+            }
+            .avoid-break { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="p-0 md:p-6 lg:p-10">
+
+    <div class="max-w-5xl mx-auto bg-white shadow-2xl md:rounded-[2.5rem] overflow-hidden border border-slate-200 print-container">
+
+        <!-- Hlavička -->
+        <header class="bg-slate-900 text-white p-8 md:p-10 relative overflow-hidden border-b-4 border-indigo-500">
+            <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div>
+                    <div class="flex items-center gap-3 mb-1">
+                        <span class="bg-indigo-500 text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-widest">Klinický skríningový nástroj</span>
+                        <h1 class="text-3xl font-black uppercase tracking-tight leading-none">WURS-25</h1>
+                    </div>
+                    <p class="text-slate-400 font-medium text-xs italic tracking-wide">Wender Utah Rating Scale – 25-položková verzia (retrospektívne hodnotenie ADHD v detstve)</p>
+                </div>
+
+                <div class="flex flex-col items-end gap-3 no-print">
+                    <div class="bg-slate-800 p-1 rounded-xl flex text-[10px] font-black border border-slate-700">
+                        <button onclick="setGender('male')" id="btn-male" class="px-5 py-2 rounded-lg transition-all bg-indigo-600 text-white shadow-lg">MUŽ</button>
+                        <button onclick="setGender('female')" id="btn-female" class="px-5 py-2 rounded-lg transition-all text-slate-400 hover:text-white">ŽENA</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Setup -->
+        <div id="setup-section" class="px-8 py-5 border-b border-slate-100 flex flex-col md:flex-row gap-6 bg-slate-50/50">
+            <div class="flex-1 space-y-1">
+                <label class="text-[10px] font-black uppercase text-slate-400 tracking-widest">Identifikátor klienta</label>
+                <input type="text" id="client_name" class="w-full bg-white border border-slate-200 px-4 py-2 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-indigo-500 transition-all shadow-sm" placeholder="Meno alebo ID...">
+            </div>
+            <div class="flex-1 space-y-1">
+                <label class="text-[10px] font-black uppercase text-slate-400 tracking-widest">Vyšetrujúci (voliteľné)</label>
+                <input type="text" id="assessor_name" class="w-full bg-white border border-slate-200 px-4 py-2 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-indigo-500 transition-all shadow-sm" placeholder="Meno psychológa/psychiatra...">
+            </div>
+            <div class="space-y-1 md:text-right">
+                <label class="text-[10px] font-black uppercase text-slate-400 tracking-widest">Dátum vyšetrenia</label>
+                <p id="current_date_display" class="font-bold text-slate-800 text-sm py-2"></p>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div id="quiz-section" class="p-6 md:p-10">
+            <div class="mb-8 p-6 bg-indigo-50 border border-indigo-100 rounded-2xl flex gap-4 items-start shadow-sm no-print">
+                <i class="bi bi-info-circle-fill text-indigo-500 text-xl mt-1"></i>
+                <div class="text-[13px] text-indigo-900 leading-relaxed font-medium">
+                    <p class="font-bold mb-2 uppercase tracking-wide text-xs">Inštrukcie:</p>
+                    <p>Nižšie nájdete 25 výrokov opisujúcich vlastnosti a správanie. Zvoľte možnosť, ktorá najlepšie opisuje, aký/aká ste <span id="instr-gender">bol</span> ako dieťa (približne do 12 rokov).</p>
+                </div>
+            </div>
+
+            <form id="wursForm">
+                <table class="clinical-table">
+                    <thead>
+                        <tr>
+                            <th class="text-left pl-6 w-[48%]">Položka dotazníka</th>
+                            <th class="w-[10.4%]">Vôbec /<br>veľmi mierne</th>
+                            <th class="w-[10.4%]">Mierne</th>
+                            <th class="w-[10.4%]">Stredne</th>
+                            <th class="w-[10.4%]">Dosť</th>
+                            <th class="w-[10.4%]">Veľmi<br>veľa</th>
+                        </tr>
+                    </thead>
+                    <tbody id="questionsContainer">
+                        <!-- Generované cez JS -->
+                    </tbody>
+                </table>
+
+                <div class="mt-12 text-center no-print">
+                    <button type="button" onclick="evaluateWURS()" class="bg-slate-900 text-white px-16 py-4 rounded-2xl font-black text-lg uppercase tracking-tight hover:bg-black hover:scale-[1.02] transition-all shadow-2xl flex items-center gap-3 mx-auto">
+                        <i class="bi bi-calculator"></i> Vyhodnotiť protokol
+                    </button>
+                    <p id="progress-info" class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4"></p>
+                </div>
+            </form>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-section" class="hidden p-6 md:p-10">
+
+            <div class="grid md:grid-cols-4 gap-4 mb-8 pb-8 border-b border-slate-100 text-sm">
+                <div><span class="block text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1">Klient</span><span id="outClientName" class="font-bold text-slate-800">—</span></div>
+                <div><span class="block text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1">Vyšetrujúci</span><span id="outAssessor" class="font-bold text-slate-800">—</span></div>
+                <div><span class="block text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1">Dátum administrácie</span><span id="outDate" class="font-bold text-slate-800">—</span></div>
+                <div><span class="block text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1">Trvanie vyšetrenia</span><span id="outDuration" class="font-bold text-slate-800">—</span></div>
+            </div>
+
+            <!-- Overall score card -->
+            <div class="grid lg:grid-cols-12 gap-8 mb-8">
+                <div class="lg:col-span-5">
+                    <div class="bg-slate-900 text-white p-10 rounded-[2.5rem] shadow-2xl flex flex-col justify-center h-full border border-slate-800">
+                        <span class="text-[10px] font-black uppercase text-indigo-400 tracking-widest mb-4 block underline decoration-indigo-500 underline-offset-8">CELKOVÉ SKÓRE</span>
+                        <div class="flex items-baseline gap-3 mb-6">
+                            <span id="resTotal" class="text-8xl font-black tracking-tighter">0</span>
+                            <span class="text-2xl text-slate-500 font-bold">/ 100</span>
+                        </div>
+
+                        <div class="mb-8">
+                            <span class="text-[10px] font-black uppercase text-slate-500 tracking-widest block mb-2">Závažnosť symptómov v detstve</span>
+                            <div id="resSeverityBadge" class="badge-pill">Analýza...</div>
+                        </div>
+
+                        <div class="gauge-container">
+                            <div style="width:60%; background:#10b981;"></div>
+                            <div style="width:25%; background:#f97316;"></div>
+                            <div style="width:15%; background:#dc2626;"></div>
+                            <div id="gauge-marker" class="gauge-marker"></div>
+                        </div>
+                        <div class="flex justify-between mt-2 text-[9px] font-black text-slate-500 uppercase tracking-widest">
+                            <span>Normálne (&lt;94.p)</span>
+                            <span>Vysoké (≥94.p)</span>
+                            <span>Veľmi vysoké (≥99.9.p)</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500 mt-4 leading-relaxed">Normatívny percentil: <span id="resTotalPctNC" class="font-bold text-white">–</span> · Klinický percentil (ADHD): <span id="resTotalPctADHD" class="font-bold text-white">–</span></p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white border border-slate-100 p-8 rounded-[2.5rem] shadow-sm flex flex-col justify-center">
+                    <h3 class="text-xs font-black uppercase text-slate-900 tracking-widest mb-6 flex items-center gap-2">
+                        <i class="bi bi-shield-check text-indigo-500"></i> Celkové posúdenie pravdepodobnosti ADHD
+                    </h3>
+                    <div class="mb-6">
+                        <div id="resDescriptorBadge" class="badge-pill text-sm mb-2">Analýza...</div>
+                        <p id="resDescriptorNote" class="text-[11px] text-slate-400 italic"></p>
+                    </div>
+                    <div class="space-y-5">
+                        <div>
+                            <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
+                                <span>Pravdepodobnosť ADHD oproti neklinickej populácii</span>
+                                <span id="resProbNC">–%</span>
+                            </div>
+                            <div class="mini-gauge-container" style="height:10px;">
+                                <div style="width:40%; background:#cbd5e1;"></div>
+                                <div style="width:15%; background:#fde68a;"></div>
+                                <div style="width:20%; background:#fbbf24;"></div>
+                                <div style="width:25%; background:#10b981;"></div>
+                                <div id="marker-probNC" class="mini-gauge-marker" style="height:14px; top:-3px;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
+                                <span>Pravdepodobnosť ADHD oproti depresii/úzkosti</span>
+                                <span id="resProbClinical">–%</span>
+                            </div>
+                            <div class="mini-gauge-container" style="height:10px;">
+                                <div style="width:40%; background:#cbd5e1;"></div>
+                                <div style="width:15%; background:#fde68a;"></div>
+                                <div style="width:20%; background:#fbbf24;"></div>
+                                <div style="width:25%; background:#10b981;"></div>
+                                <div id="marker-probClinical" class="mini-gauge-marker" style="height:14px; top:-3px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results table -->
+            <div class="mb-10">
+                <h3 class="text-xs font-black uppercase text-slate-900 tracking-widest mb-4 flex items-center gap-2">
+                    <i class="bi bi-table text-indigo-500"></i> Výsledky – celkové skóre a subškály
+                </h3>
+                <div class="overflow-x-auto">
+                <table class="clinical-table text-sm">
+                    <thead>
+                        <tr>
+                            <th class="text-left pl-4">Škála</th>
+                            <th>Hrubé skóre</th>
+                            <th>Priemerné skóre</th>
+                            <th>Normatívny percentil</th>
+                            <th>Klinický percentil (ADHD)</th>
+                            <th>Závažnosť</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsTableBody"></tbody>
+                </table>
+                </div>
+            </div>
+
+            <!-- Percentile bars -->
+            <div class="mb-10 result-card avoid-break">
+                <h3 class="text-xs font-black uppercase text-slate-900 tracking-widest mb-6 flex items-center gap-2">
+                    <i class="bi bi-bar-chart-line text-indigo-500"></i> Normatívne percentily – vizuálny prehľad
+                </h3>
+                <div id="percentileBarsContainer" class="space-y-5"></div>
+                <div class="flex gap-4 mt-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block" style="background:#10b981"></span>Normálne rozpätie</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block" style="background:#f97316"></span>Vysoká (≥94.p)</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm inline-block" style="background:#dc2626"></span>Veľmi vysoká (≥99.9.p)</span>
+                </div>
+            </div>
+
+            <!-- Fitted values -->
+            <div class="mb-10">
+                <h3 class="text-xs font-black uppercase text-slate-900 tracking-widest mb-4 flex items-center gap-2">
+                    <i class="bi bi-graph-up text-indigo-500"></i> Diferenciálna diagnostika – detail
+                </h3>
+                <div class="overflow-x-auto">
+                <table class="clinical-table text-sm">
+                    <thead>
+                        <tr>
+                            <th class="text-left pl-4"></th>
+                            <th>ADHD vs. neklinická populácia</th>
+                            <th>ADHD vs. depresia/úzkosť</th>
+                            <th>Celkový záver</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-left pl-4 font-bold text-slate-500 text-xs">Pravdepodobnosť</td>
+                            <td class="text-center font-black" id="fdProbNC">–</td>
+                            <td class="text-center font-black" id="fdProbClinical">–</td>
+                            <td class="text-center" id="fdDescriptor">–</td>
+                        </tr>
+                        <tr>
+                            <td class="text-left pl-4 font-bold text-slate-500 text-xs">Fitovaná hodnota (log odds)</td>
+                            <td class="text-center font-mono" id="fdFvNC">–</td>
+                            <td class="text-center font-mono" id="fdFvClinical">–</td>
+                            <td class="text-center text-slate-300">—</td>
+                        </tr>
+                    </tbody>
+                </table>
+                </div>
+                <p id="interpolatedNote" class="hidden text-[11px] text-amber-600 italic mt-2"><i class="bi bi-exclamation-triangle"></i> Táto kombinácia skóre a pravdepodobností nie je priamo obsiahnutá vo validovanej rozhodovacej matici (Reimherr et al., 2022); záver je odhadnutý na základe najbližšej validovanej kombinácie a vyžaduje si zvýšenú klinickú opatrnosť.</p>
+            </div>
+
+            <!-- Interpretive text -->
+            <div class="mb-10 result-card avoid-break">
+                <h3 class="text-xs font-black uppercase text-slate-900 tracking-widest mb-4 flex items-center gap-2">
+                    <i class="bi bi-file-text text-indigo-500"></i> Klinická interpretácia
+                </h3>
+                <div id="openingInterpretation" class="text-sm text-slate-700 leading-relaxed mb-4"></div>
+                <div id="diffDiagSummaryWrap" class="hidden border-t border-slate-100 pt-4">
+                    <p class="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-2">Súhrn diferenciálnej diagnostiky</p>
+                    <div id="diffDiagSummary" class="text-sm text-slate-700 leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- Clinical notes -->
+            <div class="mb-10 bg-slate-50 border border-slate-100 p-6 rounded-2xl text-[12px] text-slate-600 leading-relaxed space-y-2">
+                <p class="font-bold text-slate-800 text-xs uppercase tracking-wide mb-2"><i class="bi bi-info-circle text-indigo-500"></i> Poznámky ku skórovaniu</p>
+                <p>Skórovací algoritmus vychádza z Ward, Wender &amp; Reimherr (1993) a normatívnych/klinických dát Reimherr et al. (2021, 2022) – 485 účastníkov (137 dospelých s ADHD, 228 s poruchami nálady/úzkosti, 120 neklinických kontrol). Percentily sú počítané z priemeru a smerodajnej odchýlky normatívnej vzorky pomocou z-skóre a normálneho rozdelenia.</p>
+                <p>Hraničné skóre celkového skóre: <strong>30 bodov</strong> (94. percentil – odlišuje ADHD od neklinickej populácie) a <strong>46 bodov</strong> (99.9. percentil – odlišuje ADHD od depresie/úzkosti).</p>
+                <p>Subškály: Rozladenosť nálady/deštruktívne správanie (11 položiek), Nepozornosť/Hyperaktivita (9 položiek), Depresia/Úzkosť (4 položky). Položka č. 20 sa započítava do celkového skóre, no nie je súčasťou žiadnej subškály (nezaťažuje trojfaktorovú štruktúru).</p>
+                <p class="text-amber-700 bg-amber-50 border border-amber-100 rounded-xl p-3 mt-3"><i class="bi bi-exclamation-triangle-fill"></i> WURS-25 je retrospektívny skríningový nástroj a nenahrádza komplexné klinické vyšetrenie. Výsledky je potrebné interpretovať v kontexte ďalších anamnestických a klinických údajov (napr. v kombinácii s ASRS na hodnotenie aktuálnej symptomatiky).</p>
+            </div>
+
+            <!-- Client responses (for print archive) -->
+            <div class="mb-10 page-break-before">
+                <h3 class="text-xs font-black uppercase text-slate-900 tracking-widest mb-4 flex items-center gap-2">
+                    <i class="bi bi-list-check text-indigo-500"></i> Odpovede klienta
+                </h3>
+                <div class="overflow-x-auto">
+                <table class="clinical-table text-xs">
+                    <thead>
+                        <tr>
+                            <th class="text-left pl-4 w-[46%]">Položka</th>
+                            <th>Vôbec / veľmi mierne</th>
+                            <th>Mierne</th>
+                            <th>Stredne</th>
+                            <th>Dosť</th>
+                            <th>Veľmi veľa</th>
+                        </tr>
+                    </thead>
+                    <tbody id="responsesTableBody"></tbody>
+                </table>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6 pt-10 border-t border-slate-100 no-print">
+                <button type="button" onclick="resetQuiz()" class="text-slate-400 hover:text-slate-900 font-black text-xs uppercase tracking-widest flex items-center gap-2 transition-all">
+                    <i class="bi bi-arrow-clockwise text-lg"></i> Nový test
+                </button>
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <button onclick="window.print()" class="bg-white border border-slate-200 text-slate-700 px-6 py-3.5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-slate-50 transition-all flex items-center gap-2 shadow-sm">
+                        <i class="bi bi-file-earmark-pdf"></i> Uložiť ako PDF
+                    </button>
+                    <button onclick="printFullForm()" class="bg-white border border-indigo-200 text-indigo-700 px-6 py-3.5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-indigo-50 transition-all flex items-center gap-2 shadow-sm">
+                        <i class="bi bi-file-earmark-ruled"></i> Tlačiť dotazník s odpoveďami
+                    </button>
+                    <button onclick="editAnswers()" class="bg-slate-900 text-white px-6 py-3.5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-black transition-all flex items-center gap-2 shadow-lg">
+                        Upraviť odpovede
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="p-8 border-t border-slate-50 text-[9px] text-slate-300 uppercase tracking-[0.4em] text-center bg-white">
+            Wender Utah Rating Scale – 25-item version (WURS-25) • Slovenská neoficiálna verzia • Ward, Wender &amp; Reimherr (1993) • Normy: Reimherr et al. (2021, 2022)
+        </footer>
+    </div>
+
+    <script>
+        let currentGender = 'male';
+        let quizStartTime = null;
+
+        // 25 official WURS-25 items (Ward, Wender & Reimherr, 1993), Slovak translation,
+        // tagged with subscale membership per Reimherr et al. (2021, 2022):
+        // DMB = Disruptive Mood/Behaviour (11 items), IH = Inattentive/Hyperactive (9 items),
+        // DA = Depression/Anxiety (4 items). Item 20 loads on none of the three factors
+        // but still contributes to the total raw score.
+        const wursQuestions = [
+            { id: 1,  m: "Problémy so sústredením, ľahko sa rozptýlim", f: "Problémy so sústredením, ľahko sa rozptýlim", sub: "IH" },
+            { id: 2,  m: "Úzkostný, ustarostený", f: "Úzkostná, ustarostená", sub: "DA" },
+            { id: 3,  m: "Nervózny, neposedný", f: "Nervózna, neposedná", sub: "IH" },
+            { id: 4,  m: "Nepozorný, zasnívaný", f: "Nepozorná, zasnívaná", sub: "IH" },
+            { id: 5,  m: "Prudký, prchký, výbušný, nízky bod varu", f: "Prudká, prchká, výbušná, nízky bod varu", sub: "DMB" },
+            { id: 6,  m: "Záchvaty hnevu, amoky", f: "Záchvaty hnevu, amoky", sub: "DMB" },
+            { id: 7,  m: "Problémy s vytrvalosťou, nedoťahovanie vecí do konca", f: "Problémy s vytrvalosťou, nedoťahovanie vecí do konca", sub: "IH" },
+            { id: 8,  m: "Tvrdohlavý, zaťatý", f: "Tvrdohlavá, zaťatá", sub: "DMB" },
+            { id: 9,  m: "Smutný, skleslý, nešťastný, depresívny", f: "Smutná, skleslá, nešťastná, depresívna", sub: "DA" },
+            { id: 10, m: "Neposlušný voči rodičom, rebelsky nastavený, drzý", f: "Neposlušná voči rodičom, rebelsky nastavená, drzá", sub: "DMB" },
+            { id: 11, m: "Nízka mienka o sebe, nízke sebavedomie", f: "Nízka mienka o sebe, nízke sebavedomie", sub: "DA" },
+            { id: 12, m: "Podráždený", f: "Podráždená", sub: "DMB" },
+            { id: 13, m: "Náladový, striedanie nálad (hore a dole)", f: "Náladová, striedanie nálad (hore a dole)", sub: "DMB" },
+            { id: 14, m: "Hnevlivý", f: "Hnevlivá", sub: "DMB" },
+            { id: 15, m: "Konanie bez premýšľania, impulzivita", f: "Konanie bez premýšľania, impulzivita", sub: "IH" },
+            { id: 16, m: "Sklon k nezrelému správaniu (infantilita)", f: "Sklon k nezrelému správaniu (infantilita)", sub: "IH" },
+            { id: 17, m: "Pocity viny, ľútosť", f: "Pocity viny, ľútosť", sub: "DA" },
+            { id: 18, m: "Strata sebakontroly", f: "Strata sebakontroly", sub: "DMB" },
+            { id: 19, m: "Sklon správať sa iracionálne", f: "Sklon správať sa iracionálne", sub: "DMB" },
+            { id: 20, m: "Nepopulárny u detí, neudržal si priateľov, nevychádzal s deťmi", f: "Nepopulárna u detí, neudržala si priateľov, nevychádzala s deťmi", sub: null },
+            { id: 21, m: "Problém vidieť veci z pohľadu druhých", f: "Problém vidieť veci z pohľadu druhých", sub: "DMB" },
+            { id: 22, m: "Problémy s autoritami, v škole, návštevy riaditeľne", f: "Problémy s autoritami, v škole, návštevy riaditeľne", sub: "DMB" },
+            { id: 23, m: "Celkovo zlý žiak, pomaly sa učiaci", f: "Celkovo zlá žiačka, pomaly sa učiaca", sub: "IH", school: true },
+            { id: 24, m: "Problémy s matematikou alebo číslami", f: "Problémy s matematikou alebo číslami", sub: "IH", school: true },
+            { id: 25, m: "Nedosahoval svoj potenciál", f: "Nedosahovala svoj potenciál", sub: "IH", school: true }
+        ];
+
+        // Normative (non-clinical) and clinical (ADHD) means/SDs from Reimherr et al. (2021), Data in Brief.
+        const totalInfo = { mean_nc: 14.51, sd_nc: 9.99, mean_adhd: 51.47, sd_adhd: 15.7 };
+        const subscaleInfo = {
+            DMB: { name: "Rozladenosť nálady / Deštruktívne správanie", nItems: 11, mean_nc: 0.54, sd_nc: 0.44, mean_adhd: 1.85, sd_adhd: 0.84 },
+            IH:  { name: "Nepozornosť / Hyperaktivita",                  nItems: 9,  mean_nc: 0.74, sd_nc: 0.63, mean_adhd: 2.52, sd_adhd: 0.70 },
+            DA:  { name: "Depresia / Úzkosť",                            nItems: 4,  mean_nc: 0.66, sd_nc: 0.69, mean_adhd: 1.8,  sd_adhd: 0.98 }
+        };
+
+        // --- Gauge visual-scale mapping -------------------------------------------------
+        // The severity zones (Normal <94th pct, High >=94th, Very High >=99.9th) and the
+        // probability zones (Weak <50%, Weak-Moderate 50-59%, Moderate 60-79%, High >=80%)
+        // are statistically very unequal in width (e.g. the "Very High" band is only 0.1
+        // percentile points wide). Drawing them at their true proportional width makes the
+        // rarer/most clinically important zones visually disappear. These mapping functions
+        // preserve the correct ORDER and correct zone MEMBERSHIP of the marker, but assign
+        // each zone a fixed, clearly visible width on screen. The classification logic
+        // itself (severityOf / probCat) always uses the real, unrounded statistical value —
+        // only the pixel position of the marker/backgrounds is remapped for legibility.
+        function mapSeverityVisual(pct) {
+            // Visual zone widths: Normal 60%, High 25%, Very High 15%
+            if (pct <= 94) return (pct / 94) * 60;
+            if (pct <= 99.9) return 60 + ((pct - 94) / (99.9 - 94)) * 25;
+            return 85 + ((pct - 99.9) / (100 - 99.9)) * 15;
+        }
+        function mapProbVisual(p) {
+            // Visual zone widths: Weak 40%, Weak-Moderate 15%, Moderate 20%, High 25%
+            if (p < 50) return (p / 50) * 40;
+            if (p < 60) return 40 + ((p - 50) / 10) * 15;
+            if (p < 80) return 55 + ((p - 60) / 20) * 20;
+            return 75 + ((p - 80) / 20) * 25;
+        }
+
+        // Standard normal CDF (Zelen & Severo approximation, accuracy ~7.5e-8)
+        function normalCDF(z) {
+            const t = 1 / (1 + 0.2316419 * Math.abs(z));
+            const d = 0.3989423 * Math.exp(-z * z / 2);
+            let p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+            if (z > 0) p = 1 - p;
+            return p;
+        }
+        function calcPercentile(value, mean, sd) {
+            const z = (value - mean) / sd;
+            let p = normalCDF(z) * 100;
+            return Math.min(99.99, Math.max(0.01, p));
+        }
+        function fmtPercentile(p) {
+            return p >= 99 ? p.toFixed(1) : Math.round(p).toString();
+        }
+        function severityOf(p) {
+            if (p >= 99.9) return { label: "Veľmi vysoká", cls: "badge-veryhigh", key: "veryhigh" };
+            if (p >= 94) return { label: "Vysoká", cls: "badge-high", key: "high" };
+            return { label: "Normálne rozpätie", cls: "badge-normal", key: "normal" };
+        }
+        function probCat(pPercent) {
+            if (pPercent >= 80) return 'H';
+            if (pPercent >= 60) return 'M';
+            if (pPercent >= 50) return 'WM';
+            return 'W';
+        }
+
+        // Overall Descriptor decision matrix (Table 3, Reimherr et al., 2022 / NovoPsych technical review).
+        // Key format: "<scoreCat>|<P1cat>|<P2cat>" where scoreCat: A=<30, B=30-45, C>=46
+        // P1 = ADHD vs Non-Clinical probability category, P2 = ADHD vs Depression/Anxiety probability category
+        const descriptorTable = {
+            "C|H|H": "Veľmi pravdepodobné ADHD",
+            "C|H|M": "Pravdepodobné ADHD",
+            "C|H|WM": "Pravdepodobné ADHD",
+            "B|H|H": "Pravdepodobné ADHD",
+            "B|H|M": "Pravdepodobné ADHD",
+            "B|M|H": "Pravdepodobné ADHD",
+            "B|M|M": "Pravdepodobné ADHD",
+            "C|H|W": "Klinicky nediferencované od porúch nálady/úzkosti",
+            "B|H|WM": "Klinicky nediferencované od porúch nálady/úzkosti",
+            "B|M|W": "Klinicky nediferencované od porúch nálady/úzkosti",
+            "B|H|W": "Klinicky nediferencované od porúch nálady/úzkosti",
+            "B|WM|W": "Klinicky nediferencované od porúch nálady/úzkosti",
+            "C|M|W": "Klinicky nediferencované od porúch nálady/úzkosti",
+            "C|WM|W": "Klinicky nediferencované od porúch nálady/úzkosti",
+            "B|M|WM": "Nepravdepodobné ADHD",
+            "A|M|M": "Nepravdepodobné ADHD",
+            "B|WM|WM": "Nepravdepodobné ADHD",
+            "B|WM|M": "Nepravdepodobné ADHD",
+            "B|W|WM": "Nepravdepodobné ADHD",
+            "A|W|W": "Veľmi nepravdepodobné ADHD",
+            "B|W|W": "Veľmi nepravdepodobné ADHD",
+            "A|W|M": "Veľmi nepravdepodobné ADHD",
+            "A|W|WM": "Veľmi nepravdepodobné ADHD",
+            "A|WM|M": "Veľmi nepravdepodobné ADHD",
+            "A|WM|W": "Veľmi nepravdepodobné ADHD",
+            "A|WM|WM": "Veľmi nepravdepodobné ADHD",
+            "A|M|WM": "Veľmi nepravdepodobné ADHD",
+            "A|M|H": "Nekonzistentné výsledky",
+            "A|WM|H": "Nekonzistentné výsledky",
+            "A|W|H": "Nekonzistentné výsledky",
+            "A|H|H": "Nekonzistentné výsledky",
+            "C|W|W": "Nekonzistentné výsledky"
+        };
+
+        function getDescriptor(totalScore, probNC, probClinical) {
+            const scoreCat = totalScore >= 46 ? 'C' : (totalScore >= 30 ? 'B' : 'A');
+            const c1 = probCat(probNC), c2 = probCat(probClinical);
+            const key = `${scoreCat}|${c1}|${c2}`;
+            if (descriptorTable[key]) return { label: descriptorTable[key], interpolated: false };
+
+            // Fallback: nearest tabulated combination by ordinal distance (rare edge patterns
+            // not explicitly covered by the validated matrix — flagged to the clinician).
+            const order = ['W', 'WM', 'M', 'H'];
+            const scoreOrder = ['A', 'B', 'C'];
+            let best = null, bestDist = Infinity;
+            for (const k in descriptorTable) {
+                const [sK, c1K, c2K] = k.split('|');
+                const d = Math.abs(scoreOrder.indexOf(sK) - scoreOrder.indexOf(scoreCat)) * 2 +
+                          Math.abs(order.indexOf(c1K) - order.indexOf(c1)) +
+                          Math.abs(order.indexOf(c2K) - order.indexOf(c2));
+                if (d < bestDist) { bestDist = d; best = descriptorTable[k]; }
+            }
+            return { label: best, interpolated: true };
+        }
+
+        const descriptorBadgeClass = {
+            "Veľmi pravdepodobné ADHD": "badge-red",
+            "Pravdepodobné ADHD": "badge-orange",
+            "Klinicky nediferencované od porúch nálady/úzkosti": "badge-purple",
+            "Nepravdepodobné ADHD": "badge-slate",
+            "Veľmi nepravdepodobné ADHD": "badge-emerald",
+            "Nekonzistentné výsledky": "badge-pink"
+        };
+
+        function setGender(g) {
+            currentGender = g;
+            const btnM = document.getElementById('btn-male');
+            const btnF = document.getElementById('btn-female');
+            const instr = document.getElementById('instr-gender');
+
+            if (g === 'male') {
+                btnM.className = "px-5 py-2 rounded-lg transition-all bg-indigo-600 text-white shadow-lg";
+                btnF.className = "px-5 py-2 rounded-lg transition-all text-slate-400 hover:text-white";
+                instr.innerText = "bol";
+            } else {
+                btnF.className = "px-5 py-2 rounded-lg transition-all bg-indigo-600 text-white shadow-lg";
+                btnM.className = "px-5 py-2 rounded-lg transition-all text-slate-400 hover:text-white";
+                instr.innerText = "bola";
+            }
+
+            const formData = new FormData(document.getElementById('wursForm'));
+            renderQuestions();
+
+            for (let [key, val] of formData.entries()) {
+                const radio = document.querySelector(`input[name="${key}"][value="${val}"]`);
+                if (radio) radio.checked = true;
+            }
+            checkProgress();
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = "";
+
+            const h1 = document.createElement('tr');
+            h1.innerHTML = `<td colspan="6" class="section-header">Ako dieťa som ${currentGender === 'male' ? 'bol' : 'bola'} / ${currentGender === 'male' ? 'mal' : 'mala'}:</td>`;
+            container.appendChild(h1);
+
+            wursQuestions.forEach((q) => {
+                if (q.id === 23) {
+                    const h2 = document.createElement('tr');
+                    h2.innerHTML = `<td colspan="6" class="section-header">Ako dieťa v škole som ${currentGender === 'male' ? 'bol' : 'bola'} / ${currentGender === 'male' ? 'mal' : 'mala'}:</td>`;
+                    container.appendChild(h2);
+                }
+
+                const text = currentGender === 'male' ? q.m : q.f;
+                const tr = document.createElement('tr');
+                tr.id = `q-row-${q.id}`;
+                tr.className = "question-row transition-colors";
+                tr.innerHTML = `
+                    <td class="pl-6 py-2">
+                        <div class="flex items-start gap-3">
+                            <span class="text-[9px] font-black text-slate-300 mt-1">${q.id}.</span>
+                            <span class="text-[12px] font-bold text-slate-800 leading-tight">${text}</span>
+                        </div>
+                    </td>
+                    ${[0, 1, 2, 3, 4].map(val => `
+                        <td class="text-center p-1">
+                            <label class="block">
+                                <input type="radio" name="q_${q.id}" value="${val}" class="option-input hidden" onchange="onValueChange(${q.id})" required>
+                                <div class="option-label"><span>${val}</span></div>
+                            </label>
+                        </td>
+                    `).join('')}
+                `;
+                container.appendChild(tr);
+            });
+        }
+
+        function onValueChange(id) {
+            if (quizStartTime === null) quizStartTime = new Date();
+            document.getElementById(`q-row-${id}`).classList.remove('error-highlight');
+            checkProgress();
+        }
+
+        function checkProgress() {
+            const answered = Array.from(new FormData(document.getElementById('wursForm')).keys()).length;
+            const info = document.getElementById('progress-info');
+            if (answered < 25) {
+                info.innerText = `Vyplnené: ${answered} / 25`;
+                info.className = "text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4 animate-pulse";
+            } else {
+                info.innerText = `Protokol je kompletne vyplnený`;
+                info.className = "text-[10px] font-black text-emerald-500 uppercase tracking-widest mt-4";
+            }
+        }
+
+        function elevatedFactorNames(subResults) {
+            const out = [];
+            ['DMB', 'IH', 'DA'].forEach(k => {
+                if (subResults[k].severity.key !== 'normal') {
+                    out.push(`${subscaleInfo[k].name} (${subResults[k].severity.label})`);
+                }
+            });
+            return out;
+        }
+
+        function buildOpeningInterpretation(dateStr, totalRaw, totalSeverity, descriptorLabel, subResults) {
+            const severityRangeText = totalSeverity.key === 'veryhigh' ? 'Veľmi vysoké' : (totalSeverity.key === 'high' ? 'Vysoké' : 'Normálne rozpätie');
+            let text = `Výsledky dotazníka WURS-25, administrovaného dňa <strong>${dateStr}</strong>, preukazujú celkové skóre <strong>${totalRaw}</strong>, ktoré spadá do pásma <strong>${severityRangeText}</strong> závažnosti symptómov v detstve. `;
+
+            if (descriptorLabel === "Veľmi pravdepodobné ADHD" || descriptorLabel === "Pravdepodobné ADHD") {
+                const strength = descriptorLabel === "Veľmi pravdepodobné ADHD" ? "veľmi silný" : "dobrý";
+                text += `Toto zvýšené skóre naznačuje vzorec ťažkostí v detstve zodpovedajúci symptomatológii ADHD. Komplexný profil symptómov poskytuje ${strength} dôkaz o prítomnosti ADHD v detstve. `;
+            } else if (descriptorLabel === "Klinicky nediferencované od porúch nálady/úzkosti") {
+                text += `Hoci toto skóre poukazuje na výrazné ťažkosti v detstve odlišné od typického vývinu, konkrétny vzorec symptómov si vyžaduje starostlivú klinickú interpretáciu, keďže zdieľa znaky spoločné pre ADHD aj skoré prejavy porúch nálady alebo úzkosti. `;
+            } else if (descriptorLabel === "Nepravdepodobné ADHD") {
+                text += `Toto skóre naznačuje obmedzené ťažkosti v detstve charakteristické pre symptomatológiu ADHD. `;
+            } else if (descriptorLabel === "Veľmi nepravdepodobné ADHD") {
+                text += `Toto skóre naznačuje minimálne ťažkosti v detstve charakteristické pre symptomatológiu ADHD. `;
+            } else if (descriptorLabel === "Nekonzistentné výsledky") {
+                text += `Vzorec odpovedí však vykazuje určité nezrovnalosti, ktoré si vyžadujú starostlivé klinické zváženie. `;
+            }
+
+            const elevated = elevatedFactorNames(subResults);
+            if (elevated.length > 0) {
+                text += `Analýza subškál odhaľuje zvýšené skóre v oblastiach: ${elevated.join(', ')}, čo poukazuje na ${elevated.length >= 2 ? 'širokospektrálny' : 'špecifický'} vzorec ťažkostí v detstve. `;
+            } else {
+                text += `Všetky skóre subškál sa nachádzali v normálnom rozpätí, čo naznačuje minimálne retrospektívne uvádzané ťažkosti v detstve vo všetkých hodnotených oblastiach. `;
+            }
+
+            if (descriptorLabel === "Nepravdepodobné ADHD" || descriptorLabel === "Veľmi nepravdepodobné ADHD") {
+                text += `Tieto zistenia naznačujú, že symptomatológia ADHD v detstve nebola výraznou súčasťou vývinovej histórie klienta.`;
+            }
+            return text;
+        }
+
+        function buildDiffDiagSummary(descriptorLabel) {
+            switch (descriptorLabel) {
+                case "Veľmi pravdepodobné ADHD":
+                    return `Vzorec odpovedí klienta poukazuje na kategóriu <strong>„Veľmi pravdepodobné ADHD"</strong>. To predstavuje veľmi silný dôkaz, že uvádzané symptómy v detstve zodpovedajú ADHD, pričom retrospektívny vzorec symptómov jasne odlišuje klienta od neklinickej populácie aj od jedincov s poruchami nálady alebo úzkosti.`;
+                case "Pravdepodobné ADHD":
+                    return `Vzorec odpovedí klienta poukazuje na kategóriu <strong>„Pravdepodobné ADHD"</strong>. To naznačuje dobrý dôkaz, že uvádzané symptómy v detstve zodpovedajú ADHD, pričom retrospektívny vzorec symptómov vykazuje jasnú diferenciáciu od porovnávacích skupín.`;
+                case "Klinicky nediferencované od porúch nálady/úzkosti":
+                    return `Vzorec odpovedí klienta poukazuje na kategóriu <strong>„Klinicky nediferencované od porúch nálady/úzkosti"</strong>, pričom na diferenciáciu symptómov ADHD od skorých prejavov porúch nálady/úzkosti sú potrebné ďalšie klinické informácie. To znamená, že hoci sa uvádzané symptómy v detstve odlišujú od neklinickej populácie, nie je možné ich spoľahlivo odlíšiť od vzorcov typických pre jedincov s poruchami nálady alebo úzkosti.`;
+                case "Nekonzistentné výsledky":
+                    return `Vzorec odpovedí klienta poukazuje na kategóriu <strong>„Nekonzistentné výsledky"</strong>. To naznačuje protichodné alebo nezvyčajné vzorce v retrospektívnom uvádzaní údajov, ktoré nezodpovedajú typickým profilom ADHD v detstve. Výsledky je potrebné interpretovať opatrne a môžu si vyžadovať opätovné vyšetrenie alebo doplňujúce anamnestické informácie.`;
+                default:
+                    return "";
+            }
+        }
+
+        function buildPercentileBar(label, rawLabel, pctNC, severity) {
+            const pos = Math.min(100, Math.max(0, pctNC));
+            return `
+                <div>
+                    <div class="flex justify-between items-baseline mb-1">
+                        <span class="text-xs font-bold text-slate-700">${label}</span>
+                        <span class="text-[11px] text-slate-400 font-semibold">${rawLabel} · <span class="${severity.key === 'normal' ? 'text-emerald-600' : (severity.key === 'high' ? 'text-orange-600' : 'text-red-600')} font-black">${severity.label}</span></span>
+                    </div>
+                    <div class="gauge-container" style="height:14px; background:#e2e8f0;">
+                        <div style="width:60%; background:#a7f3d0;"></div>
+                        <div style="width:25%; background:#fed7aa;"></div>
+                        <div style="width:15%; background:#fecaca;"></div>
+                        <div class="gauge-marker" style="left:calc(${mapSeverityVisual(pos)}% - 2px); background:#0f172a; box-shadow:none;"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function evaluateWURS() {
+            const form = document.getElementById('wursForm');
+            const formData = new FormData(form);
+            const answeredIds = Array.from(formData.keys()).map(k => parseInt(k.split('_')[1]));
+            const missingIds = wursQuestions.map(q => q.id).filter(id => !answeredIds.includes(id));
+
+            if (missingIds.length > 0) {
+                missingIds.forEach(id => document.getElementById(`q-row-${id}`).classList.add('error-highlight'));
+                document.getElementById(`q-row-${missingIds[0]}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            // --- Scoring ---
+            let totalRaw = 0;
+            const subRaw = { DMB: 0, IH: 0, DA: 0 };
+            const responses = {};
+            wursQuestions.forEach(q => {
+                const val = parseInt(formData.get(`q_${q.id}`));
+                responses[q.id] = val;
+                totalRaw += val;
+                if (q.sub) subRaw[q.sub] += val;
+            });
+
+            const subAvg = {
+                DMB: subRaw.DMB / subscaleInfo.DMB.nItems,
+                IH: subRaw.IH / subscaleInfo.IH.nItems,
+                DA: subRaw.DA / subscaleInfo.DA.nItems
+            };
+
+            const totalPctNC = calcPercentile(totalRaw, totalInfo.mean_nc, totalInfo.sd_nc);
+            const totalPctADHD = calcPercentile(totalRaw, totalInfo.mean_adhd, totalInfo.sd_adhd);
+            const totalSeverity = severityOf(totalPctNC);
+
+            const subResults = {};
+            ['DMB', 'IH', 'DA'].forEach(k => {
+                const info = subscaleInfo[k];
+                const pctNC = calcPercentile(subAvg[k], info.mean_nc, info.sd_nc);
+                const pctADHD = calcPercentile(subAvg[k], info.mean_adhd, info.sd_adhd);
+                subResults[k] = { raw: subRaw[k], avg: subAvg[k], pctNC, pctADHD, severity: severityOf(pctNC) };
+            });
+
+            // --- Differential diagnosis (Reimherr et al., 2021/2022 logistic regression) ---
+            const fvNC = -5.84 + subAvg.DMB * 1.83 + subAvg.IH * 2.44 + subAvg.DA * 0.16;
+            const fvClinical = -3.90 + subAvg.DMB * 0.73 + subAvg.IH * 2.51 - subAvg.DA * 1.24;
+            const probNC = (1 / (1 + Math.exp(-fvNC))) * 100;
+            const probClinical = (1 / (1 + Math.exp(-fvClinical))) * 100;
+
+            const descResult = getDescriptor(totalRaw, probNC, probClinical);
+
+            // --- Header info ---
+            const clientName = document.getElementById('client_name').value.trim() || "Neuvedené";
+            const assessorName = document.getElementById('assessor_name').value.trim() || "Neuvedené";
+            const dateStr = new Date().toLocaleDateString('sk-SK');
+            let durationStr = "—";
+            if (quizStartTime) {
+                const secs = Math.max(1, Math.round((new Date() - quizStartTime) / 1000));
+                const m = Math.floor(secs / 60), s = secs % 60;
+                durationStr = `${m} min ${s}s`;
+            }
+
+            document.getElementById('outClientName').innerText = clientName;
+            document.getElementById('outAssessor').innerText = assessorName;
+            document.getElementById('outDate').innerText = dateStr;
+            document.getElementById('outDuration').innerText = durationStr;
+
+            // --- Render score card ---
+            document.getElementById('quiz-section').classList.add('hidden');
+            document.getElementById('setup-section').classList.add('hidden');
+            document.getElementById('results-section').classList.remove('hidden');
+            window.scrollTo(0, 0);
+
+            document.getElementById('resTotal').innerText = totalRaw;
+            document.getElementById('resTotalPctNC').innerText = fmtPercentile(totalPctNC);
+            document.getElementById('resTotalPctADHD').innerText = fmtPercentile(totalPctADHD);
+            const sevBadge = document.getElementById('resSeverityBadge');
+            sevBadge.innerText = totalSeverity.label;
+            sevBadge.className = "badge-pill " + totalSeverity.cls;
+            document.getElementById('gauge-marker').style.left = `calc(${mapSeverityVisual(Math.min(100, totalPctNC))}% - 2px)`;
+
+            // --- Descriptor / probabilities ---
+            const descBadge = document.getElementById('resDescriptorBadge');
+            descBadge.innerText = descResult.label;
+            descBadge.className = "badge-pill text-sm mb-2 " + (descriptorBadgeClass[descResult.label] || "badge-slate");
+            document.getElementById('resDescriptorNote').innerText = descResult.interpolated
+                ? "Odhad na základe najbližšej validovanej kombinácie (pozri poznámku nižšie)."
+                : "Podľa validovanej rozhodovacej matice (Reimherr et al., 2022).";
+
+            document.getElementById('resProbNC').innerText = Math.round(probNC) + "%";
+            document.getElementById('resProbClinical').innerText = Math.round(probClinical) + "%";
+            document.getElementById('marker-probNC').style.left = `calc(${mapProbVisual(Math.min(100, Math.max(0, probNC)))}% - 1.5px)`;
+            document.getElementById('marker-probClinical').style.left = `calc(${mapProbVisual(Math.min(100, Math.max(0, probClinical)))}% - 1.5px)`;
+
+            document.getElementById('fdProbNC').innerText = Math.round(probNC) + "%";
+            document.getElementById('fdProbClinical').innerText = Math.round(probClinical) + "%";
+            document.getElementById('fdDescriptor').innerHTML = `<span class="badge-pill ${descriptorBadgeClass[descResult.label] || 'badge-slate'}">${descResult.label}</span>`;
+            document.getElementById('fdFvNC').innerText = fvNC.toFixed(2);
+            document.getElementById('fdFvClinical').innerText = fvClinical.toFixed(2);
+            document.getElementById('interpolatedNote').classList.toggle('hidden', !descResult.interpolated);
+
+            // --- Results table ---
+            const rows = [
+                { label: "Celkové skóre", raw: totalRaw, avg: null, pctNC: totalPctNC, pctADHD: totalPctADHD, sev: totalSeverity },
+                { label: subscaleInfo.DMB.name, raw: subResults.DMB.raw, avg: subResults.DMB.avg, pctNC: subResults.DMB.pctNC, pctADHD: subResults.DMB.pctADHD, sev: subResults.DMB.severity },
+                { label: subscaleInfo.IH.name, raw: subResults.IH.raw, avg: subResults.IH.avg, pctNC: subResults.IH.pctNC, pctADHD: subResults.IH.pctADHD, sev: subResults.IH.severity },
+                { label: subscaleInfo.DA.name, raw: subResults.DA.raw, avg: subResults.DA.avg, pctNC: subResults.DA.pctNC, pctADHD: subResults.DA.pctADHD, sev: subResults.DA.severity }
+            ];
+            document.getElementById('resultsTableBody').innerHTML = rows.map((r, idx) => `
+                <tr class="${idx === 0 ? 'font-black' : ''}">
+                    <td class="text-left pl-4 text-xs">${r.label}</td>
+                    <td class="text-center">${r.raw}</td>
+                    <td class="text-center">${r.avg === null ? '—' : r.avg.toFixed(2)}</td>
+                    <td class="text-center">${fmtPercentile(r.pctNC)}</td>
+                    <td class="text-center">${fmtPercentile(r.pctADHD)}</td>
+                    <td class="text-center"><span class="badge-pill ${r.sev.cls}">${r.sev.label}</span></td>
+                </tr>
+            `).join('');
+
+            // --- Percentile bars ---
+            document.getElementById('percentileBarsContainer').innerHTML =
+                buildPercentileBar("Celkové skóre", `${totalRaw}/100 · ${fmtPercentile(totalPctNC)}.p`, totalPctNC, totalSeverity) +
+                buildPercentileBar(subscaleInfo.DMB.name, `${subResults.DMB.raw} (M=${subResults.DMB.avg.toFixed(2)}) · ${fmtPercentile(subResults.DMB.pctNC)}.p`, subResults.DMB.pctNC, subResults.DMB.severity) +
+                buildPercentileBar(subscaleInfo.IH.name, `${subResults.IH.raw} (M=${subResults.IH.avg.toFixed(2)}) · ${fmtPercentile(subResults.IH.pctNC)}.p`, subResults.IH.pctNC, subResults.IH.severity) +
+                buildPercentileBar(subscaleInfo.DA.name, `${subResults.DA.raw} (M=${subResults.DA.avg.toFixed(2)}) · ${fmtPercentile(subResults.DA.pctNC)}.p`, subResults.DA.pctNC, subResults.DA.severity);
+
+            // --- Interpretive text ---
+            document.getElementById('openingInterpretation').innerHTML = buildOpeningInterpretation(dateStr, totalRaw, totalSeverity, descResult.label, subResults);
+            const showDiffDiag = descResult.label !== "Nepravdepodobné ADHD" && descResult.label !== "Veľmi nepravdepodobné ADHD";
+            document.getElementById('diffDiagSummaryWrap').classList.toggle('hidden', !showDiffDiag);
+            if (showDiffDiag) {
+                document.getElementById('diffDiagSummary').innerHTML = buildDiffDiagSummary(descResult.label);
+            }
+
+            // --- Responses table ---
+            document.getElementById('responsesTableBody').innerHTML = wursQuestions.map(q => {
+                const text = currentGender === 'male' ? q.m : q.f;
+                const val = responses[q.id];
+                return `
+                    <tr>
+                        <td class="text-left pl-4">${q.id}. ${text}</td>
+                        ${[0, 1, 2, 3, 4].map(v => `<td class="text-center ${v === val ? 'bg-slate-900 text-white font-black' : ''}">${v}</td>`).join('')}
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function printFullForm() {
+            const quiz = document.getElementById('quiz-section');
+            const setup = document.getElementById('setup-section');
+
+            quiz.classList.add('print-force-show');
+            setup.classList.add('print-force-show');
+            quiz.classList.add('page-break-before');
+
+            window.print();
+
+            setTimeout(() => {
+                quiz.classList.remove('print-force-show', 'page-break-before');
+                setup.classList.remove('print-force-show');
+            }, 500);
+        }
+
+        function editAnswers() {
+            document.getElementById('results-section').classList.add('hidden');
+            document.getElementById('quiz-section').classList.remove('hidden');
+            document.getElementById('setup-section').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function resetQuiz() {
+            if (confirm('Naozaj chcete začať nový test? Všetky aktuálne odpovede budú vymazané.')) {
+                location.reload();
+            }
+        }
+
+        document.getElementById('current_date_display').innerText = new Date().toLocaleDateString('sk-SK');
+        renderQuestions();
+    </script>
+</body>
+</html>
